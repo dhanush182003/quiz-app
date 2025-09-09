@@ -1,0 +1,74 @@
+
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // Flutter Gradle Plugin must be applied last
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def flutterVersionCode = 1
+def flutterVersionName = "1.0.0"
+
+
+android {
+    namespace = "com.example.quiz_app"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+
+    defaultConfig {
+        applicationId = "com.example.quiz_app"
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+       versionCode = project.hasProperty("flutter.versionCode") ? project.getProperty("flutter.versionCode").toInteger() : 1
+       versionName = project.hasProperty("flutter.versionName") ? project.getProperty("flutter.versionName") : "1.0.0"
+        multiDexEnabled = true  // Enables multidex for larger apps
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.debug // Replace with release signing for production
+            minifyEnabled false // Set to true and configure ProGuard rules for actual releases
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            // Optional debug configuration
+        }
+    }
+
+    // Safer APK copy step
+    applicationVariants.all { variant ->
+        variant.assemble.doLast {
+            def flavorName = variant.flavorName ?: ""
+            def buildType = variant.buildType.name
+            def apkBaseName = "app" +
+                (flavorName ? "-${flavorName}" : "") +
+                "-${buildType}.apk"
+            def fromPath = "../../build/app/outputs/apk/" +
+                (flavorName ? "${flavorName}/" : "") + "${buildType}/" + apkBaseName
+            copy {
+                from fromPath
+                into '../../build/app/outputs/flutter-apk'
+                include apkBaseName
+            }
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    implementation "androidx.multidex:multidex:2.0.1"
+    // Add other dependencies here
+}
